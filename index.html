@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xbox Dashboard</title>
+    
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    
+    <style>
+        /* --- Reset y Configuración Global --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Segoe UI", Segoe, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+            background-color: #101010;
+            color: #ffffff;
+            height: 100vh;
+            display: grid;
+            grid-template-columns: 240px 1fr; /* Sidebar | Contenido */
+            grid-template-rows: 1fr;
+            overflow: hidden;
+        }
+
+        /* --- Barra Lateral (Sidebar) --- */
+        .sidebar {
+            background-color: #181818;
+            border-right: 1px solid #333;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            overflow-y: auto;
+        }
+
+        .sidebar .logo {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #fff;
+            text-align: center;
+            letter-spacing: -1px;
+            margin-bottom: 20px;
+        }
+        
+        .sidebar .logo span {
+            color: #9bf00b; /* Verde lima */
+        }
+
+        /* --- Botones de Navegación (Tabs) --- */
+        .nav-button {
+            background: none;
+            border: none;
+            color: #aaaaaa;
+            font-size: 1.1em;
+            font-weight: 600;
+            text-align: left;
+            padding: 15px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-left: 4px solid transparent; 
+            
+            /* ¡NUEVO! Alineación de íconos con flexbox */
+            display: flex;
+            align-items: center;
+            gap: 15px; /* Espacio entre el ícono y el texto */
+        }
+        
+        /* ¡NUEVO! Estilo para el ícono */
+        .nav-button i {
+            font-size: 1.3em; /* Hace el ícono un poco más grande que el texto */
+            transition: color 0.2s ease;
+        }
+
+        .nav-button:hover {
+            background-color: #252525;
+            color: #ffffff;
+        }
+
+        .nav-button.active {
+            background-color: #2a2a2a;
+            color: #9bf00b;
+            border-left: 4px solid #9bf00b;
+        }
+        
+        /* El ícono también cambia de color al estar activo */
+        .nav-button.active i {
+            color: #9bf00b;
+        }
+
+        /* --- Área de Contenido Principal --- */
+        .content-area {
+            padding: 40px;
+            overflow-y: auto; 
+            background-color: #101010;
+        }
+
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        h1 {
+            font-size: 2.5em;
+            color: #9bf00b;
+            margin-bottom: 24px;
+            font-weight: 700;
+        }
+        
+        /* --- 1. Estilos Pestaña "Comprar" --- */
+        .buy-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: center;
+            background-color: #1f1f1f;
+            padding: 40px;
+            border-radius: 8px;
+        }
+        .buy-image { text-align: center; }
+        .buy-image img {
+            max-width: 100%;
+            height: auto;
+            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.5));
+        }
+        .buy-details h2 { font-size: 2.2em; font-weight: 700; margin-bottom: 10px; }
+        .buy-details .price { font-size: 1.8em; color: #9bf00b; margin-bottom: 20px; }
+        .buy-details .description { font-size: 1.1em; color: #ccc; line-height: 1.6; margin-bottom: 30px; }
+        
+        .buy-button {
+            display: inline-block;
+            background-color: #107C10;
+            color: #fff;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            font-weight: 700;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: all 0.2s ease;
+        }
+        .buy-button:hover {
+            background-color: #139613;
+            box-shadow: 0 0 15px rgba(16, 124, 16, 0.7);
+        }
+
+        /* --- 2. Estilos Pestaña "Iniciar Sesión" --- */
+        .login-form-container {
+            max-width: 500px;
+            margin: 0 auto;
+            background-color: #1f1f1f;
+            padding: 30px;
+            border-radius: 8px;
+            border: 1px solid #333;
+        }
+        .login-form-container .form-group { margin-bottom: 20px; }
+        .login-form-container label { display: block; color: #aaaaaa; margin-bottom: 8px; }
+        .login-form-container input[type="email"],
+        .login-form-container input[type="password"] {
+            width: 100%; padding: 12px; background-color: #333;
+            border: 2px solid #555; border-radius: 4px;
+            color: #ffffff; font-size: 1em;
+        }
+        .login-form-container input:focus {
+            outline: none; border-color: #9bf00b;
+            box-shadow: 0 0 0 3px rgba(155, 240, 11, 0.5);
+        }
+        .login-form-container .btn-primary {
+            width: 100%; padding: 12px; border: none; border-radius: 44px;
+            font-size: 1.1em; font-weight: 600; cursor: pointer;
+            background-color: #107C10; color: #ffffff;
+        }
+        .login-form-container .btn-primary:hover { background-color: #139613; }
+        
+        /* --- 3, 4, 5. Estilos Reutilizables para Galerías --- */
+        
+        .info-card-link {
+            text-decoration: none;
+            color: inherit; 
+        }
+        
+        .card-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+        
+        .info-card {
+            background-color: #1f1f1f;
+            border-radius: 8px;
+            border: 1px solid #333;
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .info-card-link:hover .info-card {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+            border-color: #9bf00b;
+        }
+        
+        .card-preview {
+            height: 170px;
+            background-color: #333;
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .info-card h3 {
+            font-size: 1.2em;
+            color: #fff;
+            padding: 15px;
+            font-weight: 600;
+        }
+        
+        .info-card .gamepass-badge {
+            background-color: #107C10;
+            color: #fff;
+            font-size: 0.8em;
+            font-weight: bold;
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin: 10px 15px -5px 15px;
+            display: inline-block;
+        }
+        
+        /* --- Estilos Pestaña "Game Pass" --- */
+        .gamepass-hero {
+            background-color: #1f1f1f;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .gamepass-hero img {
+            width: 250px; 
+        }
+        
+        .gamepass-hero p {
+            font-size: 1.2em;
+            color: #ccc;
+            max-width: 600px;
+            line-height: 1.6;
+        }
+        
+        /* --- Responsividad (Simple) --- */
+        @media (max-width: 768px) {
+            body {
+                grid-template-columns: 1fr; 
+                grid-template-rows: auto 1fr;
+                height: auto;
+            }
+            .sidebar {
+                flex-direction: row; padding: 10px; gap: 10px;
+                border-right: none; border-bottom: 1px solid #333;
+                overflow-x: auto;
+            }
+            .sidebar .logo { display: none; }
+            .nav-button {
+                font-size: 0.9em; padding: 10px 15px;
+                border-left: none; border-bottom: 4px solid transparent;
+            }
+            .nav-button.active {
+                border-left: none;
+                border-bottom: 4px solid #9bf00b;
+            }
+            .content-area { padding: 20px; }
+            .buy-container { grid-template-columns: 1fr; }
+        }
+        
+    </style>
+</head>
+<body>
+    
+    <aside class="sidebar">
+        <div class="logo">XBOX<span>.</span></div>
+        
+        <button class="nav-button active" data-tab="tab-comprar">
+            <i class='bx bxs-cart'></i> Comprar
+        </button>
+        <button class="nav-button" data-tab="tab-login">
+            <i class='bx bxs-user-circle'></i> Iniciar Sesión
+        </button>
+        <button class="nav-button" data-tab="tab-juegos">
+            <i class='bx bxs-game'></i> Juegos
+        </button>
+        <button class="nav-button" data-tab="tab-gamepass">
+            <i class='bx bxs-star'></i> Game Pass
+        </button>
+        <button class="nav-button" data-tab="tab-accesorios">
+            <i class='bx bxs-headphone'></i> Accesorios
+        </button>
+
+    </aside>
+
+    <main class="content-area">
+
+        <div id="tab-comprar" class="tab-panel active">
+            <h1>Compra la tuya</h1>
+            <div class="buy-container">
+                <div class="buy-image">
+                    <img src="https://cms-assets.xboxservices.com/assets/42/36/4236e89d-9beb-4520-8dbd-ae16fcf1c641.jpg?n=Xbox-Series-S_Multi-Feature-1084_Carbon-Aware_1040x990_01.jpg" alt="Xbox Series S" width="300">
+                </div>
+                <div class="buy-details">
+                    <h2>Xbox Series S</h2>
+                    <div class="price">$299.99</div>
+                    <p class="description">
+                        Pásate a lo digital con la Xbox Series S y disfruta de velocidad y rendimiento de nueva generación.
+                        Juega a miles de juegos de cuatro generaciones de Xbox.
+                    </p>
+                    <a href="https://www.xbox.com/es-co/consoles/xbox-series-s" target="_blank" class="buy-button">BUY NOW ></a>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-login" class="tab-panel">
+            <h1>Iniciar Sesión</h1>
+            <div class="login-form-container">
+                <form>
+                    <div class="form-group">
+                        <label for="login-email">Email o Gamertag</label>
+                        <input type="email" id="login-email" placeholder="ejemplo@xbox.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Contraseña</label>
+                        <input type="password" id="login-password" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Entrar</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="tab-juegos" class="tab-panel">
+            <h1>Juegos Populares</h1>
+            <div class="card-gallery">
+                
+                <a href="https://www.xbox.com/es-co/games/store/starfield/9n0ws5x06b5d" target="_blank" class="info-card-link">
+                    <div class="info-card">
+                        <div class="gamepass-badge">GAME PASS</div>
+                        <div class="card-preview" style="background-image: url('https://img.asmedia.epimg.net/resizer/v2/NGL7OYMYMBEHJFDA7DXZGD7VNI.jpg?auth=869c4cd9ceec8ca01a47733d2ba22be54b32f23e6988b82100660a5e788b702e&width=1472&height=828&smart=true');"></div>
+                        <h3>Starfield</h3>
+                    </div>
+                </a>
+                
+                <a href="https://www.xbox.com/es-co/games/store/senuas-saga-hellblade-ii/9ntc5k2k1t2n" target="_blank" class="info-card-link">
+                    <div class="info-card">
+                         <div class="gamepass-badge">GAME PASS</div>
+                        <div class="card-preview" style="background-image: url('https://i.ytimg.com/vi/nRqLDCBxW04/maxresdefault.jpg');"></div>
+                        <h3>Senua's Saga: Hellblade II</h3>
+                    </div>
+                </a>
+                
+                <a href="https://www.xbox.com/es-co/games/fable" target="_blank" class="info-card-link">
+                    <div class="info-card">
+                         <div class="gamepass-badge">GAME PASS</div>
+                        <div class="card-preview" style="background-image: url('https://image.api.playstation.com/vulcan/ap/rnd/202505/0616/c9f078c260d79339cb581054ce5ca49f2b56ab943d1beb20.png');"></div>
+                        <h3>GTA VI</h3>
+                    </div>
+                </a>
+
+                <a href="https://www.xbox.com/es-co/games/store/forza-horizon-5-standard-edition/9nkx70bbj28n" target="_blank" class="info-card-link">
+                    <div class="info-card">
+                        <div class="gamepass-badge">GAME PASS</div>
+                        <div class="card-preview" style="background-image: url('https://image.api.playstation.com/vulcan/ap/rnd/202502/1900/631436cfbc1d64659c778e3783f29fafad6022145e0ffec8.jpg');"></div>
+                        <h3>Forza Horizon 5</h3>
+                    </div>
+                </a>
+
+                <a href="https://www.xbox.com/es-co/games/store/minecraft-deluxe-collection/9n4h5z13x07p" target="_blank" class="info-card-link">
+                    <div class="info-card">
+                        <div class="card-preview" style="background-image: url('https://image.api.playstation.com/vulcan/ap/rnd/202407/0401/670c294ded3baf4fa11068db2ec6758c63f7daeb266a35a1.png');"></div>
+                        <h3>Minecraft</h3>
+                    </div>
+                </a>
+
+                <a href="https://www.xbox.com/es-co/games/store/call-of-duty-modern-warfare-iii-vault-edition/9p0168j83l22" target="_blank" class="info-card-link">
+                    <div class="info-card">
+                        <div class="card-preview" style="background-image: url('https://wallpapers.com/images/hd/call-of-duty-modern-warfare-3-75wje7bieuzvitkq.jpg');"></div>
+                        <h3>Call of Duty: MW III</h3>
+                    </div>
+                </a>
+            </div>
+        </div>
+        
+        <div id="tab-gamepass" class="tab-panel">
+            <h1>Xbox Game Pass</h1>
+            <div class="gamepass-hero">
+                <img src="https://cms-assets.xboxservices.com/assets/5d/fc/5dfc9e21-5f25-4a7b-aea0-0fbcc3787934.jpg?n=1254895_Sharing_200x200.jpg" alt="Logo Game Pass">
+                <p>
+                    Juega a cientos de juegos de alta calidad, con amigos.
+                    Disfruta de nuevos títulos desde el primer día y de una suscripción a EA Play.
+                </p>
+                <a href="https://www.xbox.com/es-co/xbox-game-pass" target="_blank" class="buy-button">SUSCRÍBETE AHORA</a>
+            </div>
+        </div>
+        
+        <div id="tab-accesorios" class="tab-panel">
+            <h1>Accesorios</h1>
+            <div class="card-gallery">
+
+                <a href="https://www.xbox.com/es-co/accessories/controllers/xbox-wireless-controller" target="_blank" class="info-card-link">
+                    <div class="info-card">
+                        <div class="card-preview" style="background-image: url('https://cms-assets.xboxservices.com/assets/27/e5/27e54205-f444-42b8-886c-7a7f5069d02a.jpg?n=Xbox-Wireless-Controller_Image-Hero-768_957848-1_1920x831_01.jpg');"></div>
+                        <h3>Mando Inalámbrico Xbox</h3>
+                    </div>
+                </a>
+                
+                <a href="https://www.xbox.com/es-co/accessories/headsets/xbox-wireless-headset" target="_blank" class="info-card-link">
+                    <div class="info-card">
+                        <div class="card-preview" style="background-image: url('https://puntoscolombia.vtexassets.com/arquivos/ids/30754556-800-auto?v=638970001544430000&width=800&height=auto&aspect=true');"></div>
+                        <h3>Auriculares Inalámbricos Xbox</h3>
+                    </div>
+                </a>
+                
+                <a href="https://www.xbox.com/es-co/accessories/controllers/elite-wireless-controller-series-2" target="_blank" class="info-card-link">
+                    <div class="info-card">
+                        <div class="card-preview" style="background-image: url('https://cms-assets.xboxservices.com/assets/8b/4c/8b4c9064-f29a-4fc8-accb-abef5919adfa.jpg?n=2878711_Hero-Image-1084_1920x831.jpg');"></div>
+                        <h3>Mando Elite Series 2</h3>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const navButtons = document.querySelectorAll('.nav-button');
+            const tabPanels = document.querySelectorAll('.tab-panel');
+
+            navButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const targetPanelId = button.getAttribute('data-tab');
+                    
+                    navButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    
+                    tabPanels.forEach(panel => panel.classList.remove('active'));
+                    document.getElementById(targetPanelId).classList.add('active');
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>
